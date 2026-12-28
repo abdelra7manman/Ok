@@ -26,7 +26,11 @@ class CardTextModule : Module() {
       bitmap.recycle()
 
       synchronized(this@CardTextModule) {
-        val active = reader ?: ArabicReader(asset("det.onnx"), asset("rec.onnx")).also { reader = it }
+        val active = reader ?: ArabicReader(
+          asset("det.onnx"),
+          asset("rec.onnx"),
+          asset("characters.txt").decodeToString(),
+        ).also { reader = it }
         active.read(image).map {
           mapOf(
             "text" to it.text,

@@ -1,6 +1,6 @@
 {
   "name": "cardscan",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "main": "index.ts",
   "dependencies": {
     "@infinitered/react-native-mlkit-core": "^3.1.0",

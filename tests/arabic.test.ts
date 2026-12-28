@@ -75,3 +75,15 @@ test('numbers that Apple’s reader returns backwards are turned round, others a
     assert.equal(repairNumberOrder(number), number);
   }
 });
+
+test('whole Arabic lines keep the spaces between their words', () => {
+  const lines = combineReaders([], [
+    word(reverse('شركة النور للتجارة'), 900, 100, 400),
+    word(`${reverse('هاتف')} 966+`, 1000, 200, 200), word('4567 123 50', 750, 200, 260),
+    ar('جوال:', 1000, 300), word('01001234567 7', 800, 300, 250),
+    word('J', 1100, 400, 30), ar('سارة إبراهيم', 950, 400, 250),
+  ]).map((l) => l.text);
+  assert.equal(lines[0], 'شركة النور للتجارة');
+  assert.equal(lines[2], 'جوال: 01001234567');
+  assert.equal(lines[3], 'د سارة إبراهيم');
+});

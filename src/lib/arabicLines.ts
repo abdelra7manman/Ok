@@ -63,7 +63,8 @@ function rowText(row: Row) {
     } else run.push(word);
   }
   flush();
-  return parts.join(' ');
+  // The reader often takes the title "د" (Dr.) for a Latin J.
+  return parts.join(' ').replace(/^J(?=[.\s])/, 'د');
 }
 
 function boxOf(row: Row): TextBox {
@@ -71,7 +72,7 @@ function boxOf(row: Row): TextBox {
   const right = Math.max(...row.map((w) => w.x + w.width / 2));
   const heights = row.map((w) => w.height).sort((a, b) => a - b);
   return {
-    text: rowText(row),
+    text: repairNumberOrder(rowText(row)).replace(STRAY_DIGIT, '$1'),
     x: (left + right) / 2,
     y: row.reduce((sum, w) => sum + w.y, 0) / row.length,
     width: right - left,
@@ -79,10 +80,13 @@ function boxOf(row: Row): TextBox {
   };
 }
 
+/** The edge of a full phone number, read a second time as a digit of its own. */
+const STRAY_DIGIT = /(\d{9,}) \d(?!\d)/;
+
 const NUMBER_GROUPS = /\+?\d+(?:[ -]\d+){1,5}\+?/g;
 
 /**
- * Apple's reader can return a number drawn inside Arabic text with its groups backwards:
+ * Both phones' readers can return a number drawn inside Arabic text with its groups backwards:
  * "+4567 123 50 966" for +966 50 123 4567. A country or area code is short and comes first, so a
  * long first group with a short code at the end gives it away.
  */
