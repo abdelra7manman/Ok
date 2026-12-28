@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { combineReaders, toReadingOrder } from '../src/lib/arabicLines';
+import { combineReaders, repairNumberOrder, toReadingOrder } from '../src/lib/arabicLines';
 import { buildDraft } from '../src/lib/buildDraft';
 import { splitName } from '../src/lib/fields';
 
@@ -63,4 +63,15 @@ test('an email split at its dots is joined, but not to a following website', () 
   const d = buildDraft([{ text: 'jane@acme.com. www.acme.com' }], []);
   assert.deepEqual(d.emails, ['jane@acme.com']);
   assert.deepEqual(d.websites, ['www.acme.com']);
+});
+
+test('numbers that Apple’s reader returns backwards are turned round, others are left alone', () => {
+  assert.equal(repairNumberOrder('هاتف: +4567 123 50 966'), 'هاتف: +966 50 123 4567');
+  assert.equal(repairNumberOrder('ت: 1234 2735 02'), 'ت: 02 2735 1234');
+  for (const number of [
+    '+966 50 123 4567', '+20 100 123 4567', '+20100 123 4567', '02 2735 1234', '202 555 0100',
+    '+1 202 555 0143', '0100 123 4567', '+966501234567', '+33 1 23 45 67 89',
+  ]) {
+    assert.equal(repairNumberOrder(number), number);
+  }
 });

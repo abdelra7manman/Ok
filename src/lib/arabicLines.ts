@@ -1,4 +1,5 @@
 import type { TextBox, VisualWord } from '../../modules/card-text';
+import { normalizeText } from './fields';
 import type { TextLine } from './types';
 
 const ARABIC = /[\u0621-\u064A\u066E-\u06D3]/;
@@ -76,6 +77,26 @@ function boxOf(row: Row): TextBox {
     width: right - left,
     height: heights[Math.floor(heights.length / 2)],
   };
+}
+
+const NUMBER_GROUPS = /\+?\d+(?:[ -]\d+){1,5}\+?/g;
+
+/**
+ * Apple's reader can return a number drawn inside Arabic text with its groups backwards:
+ * "+4567 123 50 966" for +966 50 123 4567. A country or area code is short and comes first, so a
+ * long first group with a short code at the end gives it away.
+ */
+export function repairNumberOrder(line: string) {
+  return normalizeText(line).replace(NUMBER_GROUPS, (number) => {
+    const groups = number.replace(/\+/g, '').split(/[ -]/);
+    const first = groups[0];
+    const last = groups[groups.length - 1];
+    const international = number.includes('+');
+    const backwards = first.length >= 4 && last.length <= 3 && (international || last.startsWith('0'));
+    if (backwards) groups.reverse();
+    else if (!number.endsWith('+')) return number;
+    return (international ? '+' : '') + groups.join(' ');
+  });
 }
 
 const overlaps = (a: TextBox, b: TextBox) =>
