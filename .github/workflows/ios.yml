@@ -1,0 +1,77 @@
+name: iOS
+
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [iphoneos, iphonesimulator]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+      - name: Read Arabic cards with Apple Vision
+        if: matrix.sdk == 'iphonesimulator'
+        run: swift tests/fixtures/vision.swift tests/fixtures/*.png
+
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+
+      - name: Build
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace *.xcworkspace -scheme CardScan -configuration Release \
+            -sdk ${{ matrix.sdk }} -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 \
+            || { grep -E "error:|fatal|BUILD FAILED" -A3 build.log | head -80; exit 1; }
+
+      - name: Package
+        if: matrix.sdk == 'iphoneos'
+        run: |
+          mkdir Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/CardScan.app Payload/
+          zip -qry CardScan-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v7
+        if: matrix.sdk == 'iphoneos'
+        with:
+          name: CardScan-unsigned-ipa
+          path: CardScan-unsigned.ipa
+
+      - name: Launch on an iPhone simulator
+        if: matrix.sdk == 'iphonesimulator'
+        run: |
+          id=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone.*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" ios/build/Build/Products/Release-iphonesimulator/CardScan.app
+          xcrun simctl launch "$id" com.abdelra7manman.cardscan
+          sleep 20
+          xcrun simctl spawn "$id" launchctl list | grep com.abdelra7manman.cardscan
+          xcrun simctl io "$id" screenshot home.png
+      - uses: actions/upload-artifact@v7
+        if: matrix.sdk == 'iphonesimulator'
+        with:
+          name: iphone-screenshot
+          path: home.png

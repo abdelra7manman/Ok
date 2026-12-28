@@ -1,24 +1,17 @@
-import { recognizeText } from '@infinitered/react-native-mlkit-text-recognition';
 import { scanFromURLAsync, type BarcodeScanningResult, type BarcodeType } from 'expo-camera';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { buildDraft } from './buildDraft';
-import type { ContactDraft, TextLine } from './types';
+import { readLines } from './readLines';
+import type { ContactDraft } from './types';
 
 export const BARCODE_TYPES: BarcodeType[] = [
   'qr', 'pdf417', 'aztec', 'datamatrix', 'code128', 'code39', 'code93', 'ean13', 'ean8', 'upc_a', 'upc_e',
 ];
 
-/** Android reports contact codes both as readable text and as the original payload; we want the payload. */
+/** Android reports contact codes both as readable text and as the original payload; we want the payload.
+ * iOS has only `data`, which is the payload. */
 export const codeContent = (code: BarcodeScanningResult) => code.raw || code.data;
-
-async function readLines(uri: string): Promise<TextLine[]> {
-  const { blocks } = await recognizeText(uri);
-  return blocks
-    .flatMap((block) => block.lines)
-    .sort((a, b) => a.frame.top - b.frame.top || a.frame.left - b.frame.left)
-    .map((line) => ({ text: line.text, height: line.frame.bottom - line.frame.top }));
-}
 
 async function readCodes(uri: string): Promise<string[]> {
   try {

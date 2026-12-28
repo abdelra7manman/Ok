@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ExpoSpeechRecognitionModule as Speech, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Alert, AppState } from 'react-native';
+import { Alert, AppState, Platform } from 'react-native';
 
 import { matchCommand, type VoiceCommand } from './lib/voiceCommands';
 
@@ -44,7 +44,8 @@ function startListening() {
   const arabic = Intl.DateTimeFormat().resolvedOptions().locale.startsWith('ar');
   Speech.start({
     lang: arabic ? 'ar-EG' : 'en-US',
-    continuous: true,
+    // iOS gives a final result only once a session ends, so there each command is its own session.
+    continuous: Platform.OS === 'android',
     interimResults: false,
     maxAlternatives: 3,
     contextualStrings: arabic
@@ -69,7 +70,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const setEnabled = async (on: boolean) => {
     if (!on) return turnOff();
     if (!Speech.isRecognitionAvailable()) {
-      Alert.alert('Voice is not available', 'This phone has no speech service. Installing the Google app usually adds one.');
+      Alert.alert('Voice is not available', 'This phone has no speech service available right now.');
       return;
     }
     const permission = await Speech.requestPermissionsAsync();
@@ -120,7 +121,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     }
   });
 
-  // Android ends a session after a silence, so start the next one.
+  // A session ends after a silence, or after each phrase on iOS, so start the next one.
   useSpeechRecognitionEvent('end', () => {
     clearTimeout(restart.current);
     restart.current = setTimeout(() => {

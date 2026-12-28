@@ -37,12 +37,13 @@ function domainName(host: string) {
   return parts[parts.length - 1] ?? '';
 }
 
-/** OCR likes to put spaces inside addresses: "jane @ acme . com". */
+/** OCR likes to split addresses: "jane @ acme . com", "jane@acme. .com". */
 const repairEmails = (line: string) =>
   line.includes('@')
     ? line
         .replace(/\s*@\s*/g, '@')
-        .replace(/(@[\w-]+(?:\.[\w-]+)*)\s*\.\s*(?=[a-z]{2,}\b)/g, '$1.')
+        .replace(/(@[\w-]+)[\s.]*\.[\s.]*(?=[a-z]{2,}\b)/gi, '$1.')
+        .replace(/(@[\w-]+\.(?:com|net|org|edu|gov|co))[\s.]*\.[\s.]*(?=[a-z]{2}\b)/gi, '$1.')
     : line;
 
 type Candidate = { text: string; height: number; index: number };
@@ -54,7 +55,7 @@ function nameScore(c: Candidate, mailboxes: string[], maxHeight: number) {
   if (TITLE.test(name)) return -Infinity;
 
   let score = words.length >= 2 && words.length <= 4 ? 3 : -1;
-  if (COMPANY.test(name)) score -= 4;
+  if (COMPANY.test(name)) score -= 6;
   if (ADDRESS.test(name)) score -= 4;
   // Latin names are capitalised; slogans usually are not.
   if (words.some((w) => /^[a-z]/.test(w) && w.length > 3)) score -= 3;

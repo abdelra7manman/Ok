@@ -1,6 +1,6 @@
 {
   "name": "cardscan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "index.ts",
   "dependencies": {
     "@infinitered/react-native-mlkit-core": "^3.1.0",
@@ -30,7 +30,18 @@
     "start": "expo start",
     "android": "expo run:android",
     "test": "tsx --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "ios": "expo run:ios"
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "autolinking": {
+      "ios": {
+        "exclude": [
+          "@infinitered/react-native-mlkit-core",
+          "@infinitered/react-native-mlkit-text-recognition"
+        ]
+      }
+    }
+  }
 }

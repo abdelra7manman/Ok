@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 
 import { Button } from '../components';
-import { saveContact } from '../lib/saveContact';
+import { CAN_SAVE_NOTES, saveContact } from '../lib/saveContact';
 import type { ContactDraft, PhoneLabel } from '../lib/types';
 import { colors } from '../theme';
 import { useVoiceCommand } from '../voice';
@@ -119,7 +119,7 @@ export function ReviewScreen({ initial, onDone, onCancel }: Props) {
         <ListField label="Email" values={draft.emails} onChange={(emails) => set({ emails })} keyboardType="email-address" />
         <ListField label="Website" values={draft.websites} onChange={(websites) => set({ websites })} keyboardType="url" />
         <Field label="Address" value={draft.address} onChangeText={(address) => set({ address })} multiline />
-        <Field label="Notes" value={draft.note} onChangeText={(note) => set({ note })} multiline />
+        <Field label={CAN_SAVE_NOTES ? 'Notes' : 'Notes (not saved on iPhone)'} value={draft.note} onChangeText={(note) => set({ note })} multiline />
       </ScrollView>
       <View style={styles.footer}>
         <View style={styles.grow}>

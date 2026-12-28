@@ -2,14 +2,16 @@
   "expo": {
     "name": "Card Scan",
     "slug": "cardscan",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "platforms": [
-      "android"
+      "android",
+      "ios"
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "android": {
+      "versionCode": 2,
       "package": "com.abdelra7manman.cardscan",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -24,12 +26,36 @@
       [
         "expo-camera",
         {
-          "recordAudioAndroid": false
+          "recordAudioAndroid": false,
+          "cameraPermission": "Card Scan uses the camera to photograph business cards and read their codes."
         }
       ],
-      "expo-contacts",
-      "expo-image-picker",
-      "expo-speech-recognition"
-    ]
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Card Scan adds the people you confirm to your contacts."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Card Scan reads contact details from the pictures you choose."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Card Scan listens for voice commands when you switch them on.",
+          "speechRecognitionPermission": "Card Scan recognises voice commands such as “scan contact”."
+        }
+      ]
+    ],
+    "ios": {
+      "bundleIdentifier": "com.abdelra7manman.cardscan",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    }
   }
 }

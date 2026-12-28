@@ -1,6 +1,10 @@
 import { Contact, requestPermissionsAsync } from 'expo-contacts';
+import { Platform } from 'react-native';
 
 import type { ContactDraft } from './types';
+
+/** Apple lets an app write contact notes only after granting it a special entitlement. */
+export const CAN_SAVE_NOTES = Platform.OS === 'android';
 
 export type SaveResult = 'saved' | 'denied' | 'blocked';
 
@@ -16,7 +20,7 @@ export async function saveContact(draft: ContactDraft): Promise<SaveResult> {
     familyName: text(draft.familyName),
     jobTitle: text(draft.jobTitle),
     company: text(draft.company),
-    note: text(draft.note),
+    note: CAN_SAVE_NOTES ? text(draft.note) : undefined,
     phones: draft.phones
       .filter((p) => p.number.trim())
       .map((p) => ({ label: p.label, number: p.number.trim() })),

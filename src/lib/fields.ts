@@ -43,9 +43,9 @@ export function phoneLabelFrom(prefix: string): PhoneLabel {
 }
 
 const PARTICLES = new Set(
-  'al el van von de der den bin ibn abu abou da di del la le dos du st abd abdel abdul abdal'.split(' '),
+  'al el van von de der den bin ibn abu abou da di del la le dos du st abd abdel abdul abdal عبد أبو ابو بن ابن آل'.split(' '),
 );
-const PREFIX = /^(?:(?:mr|mrs|ms|miss|dr|eng|engr|prof|sir|arch|capt)\b\.?\s+|(?:د|م|أ|د\.م)\s*[.\/]\s*)+/i;
+const PREFIX = /^(?:(?:mr|mrs|ms|miss|dr|eng|engr|prof|sir|arch|capt)\b\.?\s+|(?:د|م|أ|د\.م)(?:\s*[.\/]\s*|\s+))+/i;
 const CREDENTIALS =
   /(?:\s*,\s*|\s+)(?:ph\.?\s?d|m\.?b\.?a|pmp|cpa|cfa|esq|m\.?d|b\.?sc|m\.?sc|jr|sr|ii|iii|p\.?e|cissp)\.?$/i;
 
